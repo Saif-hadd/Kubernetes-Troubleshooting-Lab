@@ -1,0 +1,11 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: server-strict
+  namespace: ktslab-17
+spec:
+  selector:
+    matchLabels:
+      app: server
+  mtls:
+    mode: STRICT

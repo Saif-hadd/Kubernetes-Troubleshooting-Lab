@@ -1,0 +1,34 @@
+[req]
+distinguished_name = lab_dn
+
+[lab_dn]
+commonName = Common Name
+
+[ca_root]
+basicConstraints = critical,CA:true
+keyUsage = critical,keyCertSign,cRLSign
+
+[ca]
+default_ca = lab_ca
+
+[lab_ca]
+database = index.txt
+new_certs_dir = .
+serial = serial
+certificate = ca.crt
+private_key = ca.key
+default_md = sha256
+default_days = 30
+policy = lab_policy
+
+[lab_policy]
+commonName = supplied
+
+[serving]
+basicConstraints = critical,CA:false
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:lab-server.example
+
+[client]
+basicConstraints = critical,CA:false
+extendedKeyUsage = clientAuth

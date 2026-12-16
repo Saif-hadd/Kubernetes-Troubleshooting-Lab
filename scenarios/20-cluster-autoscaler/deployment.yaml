@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capacity-check
+  namespace: ktslab-20
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: capacity-check
+  template:
+    metadata:
+      labels:
+        app: capacity-check
+    spec:
+      nodeSelector:
+        ktslab-pool: autoscaler
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: capacity-check
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: worker
+          image: busybox:1.36.1
+          command: ["sleep", "86400"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 16Mi

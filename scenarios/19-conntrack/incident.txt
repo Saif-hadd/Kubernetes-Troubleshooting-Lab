@@ -1,0 +1,16 @@
+Synthetic incident snapshot
+
+12:04 UTC | client on worker-a | repeated ClusterIP connection timeouts
+12:04 UTC | client on worker-b | same ClusterIP responds
+12:04 UTC | service           | two ready EndpointSlice addresses
+12:04 UTC | worker-a          | nf_conntrack_count=131072 nf_conntrack_max=131072
+12:04 UTC | worker-a kernel   | nf_conntrack: table full, dropping packet
+12:04 UTC | worker-b          | nf_conntrack_count=8412 nf_conntrack_max=131072
+12:06 UTC | worker-a          | nf_conntrack_count=130998 nf_conntrack_max=131072
+12:06 UTC | worker-a kernel   | nf_conntrack: table full, dropping packet
+
+Synthetic recovery snapshot after reducing connection churn
+
+12:16 UTC | worker-a          | nf_conntrack_count=40132 nf_conntrack_max=131072
+12:16 UTC | client on worker-a | ClusterIP requests succeed
+12:16 UTC | worker-a kernel    | no further table-full messages since 12:10 UTC

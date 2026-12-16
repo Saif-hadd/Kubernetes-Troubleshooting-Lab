@@ -10,9 +10,8 @@
 
 > A production-oriented, hands-on knowledge base that demonstrates the real
 > Kubernetes troubleshooting skills expected from a Mid/Senior DevOps or
-> Platform Engineer. Every scenario is backed by runnable manifests, an SRE
-> root-cause analysis, and the exact `kubectl` commands an on-call engineer
-> would run.
+> Platform Engineer. Each scenario includes a hands-on exercise, an SRE
+> root-cause analysis, and commands for diagnosing the failure.
 
 ---
 
@@ -69,7 +68,7 @@ flowchart TB
         License["LICENSE"]
         Assets["assets/ — diagrams & screenshots"]
 
-        subgraph Scn["scenarios/ — 15 failure labs"]
+        subgraph Scn["scenarios/ — 20 failure labs"]
             direction LR
             S01["01 CrashLoopBackOff"]
             S02["02 Pending"]
@@ -86,6 +85,11 @@ flowchart TB
             S13["13 Karpenter"]
             S14["14 etcd"]
             S15["15 API Server"]
+            S16["16 InitContainer failure"]
+            S17["17 Service mesh (Istio) misconfiguration"]
+            S18["18 Certificate / TLS expiry"]
+            S19["19 kube-proxy conntrack exhaustion"]
+            S20["20 Cluster Autoscaler stuck"]
         end
     end
 
@@ -103,16 +107,20 @@ flowchart LR
         W3[OOMKilled]
         W4[CPU Throttling]
         W5[HPA]
+        W6[InitContainer]
     end
     subgraph Sched["Scheduling & capacity plane"]
         C1[Pending]
         C2[Node NotReady]
         C3[Karpenter]
+        C4[Cluster Autoscaler]
     end
     subgraph Net["Network & service plane"]
         N1[CoreDNS]
         N2[Ingress]
         N3[NetworkPolicy]
+        N4[Istio mTLS]
+        N5[Conntrack]
     end
     subgraph Storage["Storage plane"]
         ST1[PVC Pending]
@@ -121,6 +129,7 @@ flowchart LR
         CP1[RBAC]
         CP2[etcd]
         CP3[API Server]
+        CP4[Certificate expiry]
     end
 
     Workload -.-> Sched
@@ -218,6 +227,11 @@ flowchart TD
 | 13 | [Karpenter](scenarios/13-karpenter/) | Autoscaling | Node provisioning |
 | 14 | [etcd](scenarios/14-etcd/) | Control plane | Quorum / latency |
 | 15 | [API Server](scenarios/15-api-server/) | Control plane | API availability |
+| 16 | [InitContainer failure](scenarios/16-initcontainer/) | Workload | Initialization |
+| 17 | [Service mesh (Istio) misconfiguration](scenarios/17-istio-mtls/) | Network | Sidecar injection / mTLS |
+| 18 | [Certificate / TLS expiry](scenarios/18-tls-expiry/) | Security | Serving / kubelet client certificates |
+| 19 | [kube-proxy conntrack exhaustion](scenarios/19-conntrack/) | Network | Connection tracking |
+| 20 | [Cluster Autoscaler stuck](scenarios/20-cluster-autoscaler/) | Autoscaling | Node group capacity |
 
 ---
 
@@ -343,7 +357,7 @@ kubectl auth can-i create pods --as=<user> -n <ns>
 
 ## Screenshots
 
-Screenshots of each scenario reproduced on a real cluster live in
+Available screenshots reproduced on a real cluster live in
 `assets/screenshots/`.
 
 | Scenario | Screenshot |
@@ -374,11 +388,6 @@ Screenshots of each scenario reproduced on a real cluster live in
 
 Planned additions, prioritized by how often they appear in production incidents:
 
-- [ ] **16 - InitContainer failure** — `Init:CrashLoopBackOff` vs main container
-- [ ] **17 - Service mesh (Istio) misconfiguration** — sidecar injection, mTLS
-- [ ] **18 - Certificate / TLS expiry** — expired serving certs, kubelet client certs
-- [ ] **19 - kube-proxy conntrack exhaustion** — `nf_conntrack: table full`
-- [ ] **20 - Cluster autoscaler stuck** — `cluster-autoscaler` status, max node limit
 - [ ] **21 - Volume detach/attach stuck** — stuck volumes after node drain
 - [ ] **22 - PodSecurity admission violation** — `Restricted` policy, privileged pods
 - [ ] **23 - Leader election churn** — controller-manager / scheduler flapping

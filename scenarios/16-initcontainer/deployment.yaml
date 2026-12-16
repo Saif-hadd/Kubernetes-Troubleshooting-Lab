@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: startup-check
+  namespace: ktslab-16
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: startup-check
+  template:
+    metadata:
+      labels:
+        app: startup-check
+    spec:
+      initContainers:
+        - name: check-config
+          image: busybox:1.36.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ "${CONFIG_READY:-}" != "true" ]; then
+                echo "CONFIG_READY must be true" >&2
+                exit 1
+              fi
+      containers:
+        - name: app
+          image: busybox:1.36.1
+          command: ["sleep", "86400"]
